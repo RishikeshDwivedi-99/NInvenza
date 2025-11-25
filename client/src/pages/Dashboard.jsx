@@ -1,14 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../lib/api";
 import { motion } from "framer-motion";
-import { FileText, Users, Package, DollarSign, Loader2 } from "lucide-react";
+import {
+  FileText,
+  Users,
+  Package,
+  DollarSign,
+  Loader2,
+} from "lucide-react";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "../components/ui/card"; // Import Card components
+} from "../components/ui/card";
 import {
   LineChart,
   Line,
@@ -25,9 +31,46 @@ import {
   Cell,
 } from "recharts";
 
-// Helper for month names
+// --- Constants (from target style) ---
 const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const COLORS = ["#3b82f6", "#22c55e", "#f97316", "#a855f7", "#ec4899", "#f59e0b"];
+const COLORS = ["#22d3ee", "#e879f9", "#facc15", "#f43f5e", "#a855f7", "#14b8a6"];
+
+// --- MORE MOCK DATA ---
+const mockCustomers = [
+  { _id: "cust_1", name: "SynthCore Dynamics" },
+  { _id: "cust_2", name: "QuantumLeap Tech" },
+  { _id: "cust_3", name: "Cyberia Solutions" },
+  { _id: "cust_4", name: "NeuroVerse Inc." },
+  { _id: "cust_5", name: "Aether Circuits" },
+];
+
+const mockProducts = [
+  { _id: "prod_1", name: "Holo-Projector", price: 2500, category: "Electronics" },
+  { _id: "prod_2", name: "Quantum-CPU", price: 7800, category: "Components" },
+  { _id: "prod_3", name: "Cyberdeck", price: 1200, category: "Computers" },
+  { _id: "prod_4", name: "Neuro-Interface", price: 3100, category: "Bio-Tech" },
+  { _id: "prod_5", name: "Plasma Rifle", price: 4500, category: "Weapons" },
+  { _id: "prod_6", name: "Data-Slate", price: 850, category: "Electronics" },
+  { _id: "prod_7", name: "AI Core", price: 15000, category: "Components" },
+  { _id: "prod_8", name: "Robotic Arm", price: 6200, category: "Hardware" },
+];
+
+const mockInvoices = [
+  { _id: "inv_1", customerName: "SynthCore Dynamics", invoiceDate: "2023-01-15T10:00:00Z", status: "Paid", totalAmount: 5000 },
+  { _id: "inv_2", customerName: "QuantumLeap Tech", invoiceDate: "2023-01-20T11:00:00Z", status: "Paid", totalAmount: 7800 },
+  { _id: "inv_3", customerName: "Cyberia Solutions", invoiceDate: "2023-02-10T12:00:00Z", status: "Pending", totalAmount: 6000 },
+  { _id: "inv_4", customerName: "SynthCore Dynamics", invoiceDate: "2023-02-25T13:00:00Z", status: "Paid", totalAmount: 10500 },
+  { _id: "inv_5", customerName: "NeuroVerse Inc.", invoiceDate: "2023-03-05T14:00:00Z", status: "Paid", totalAmount: 9300 },
+  { _id: "inv_6", customerName: "Aether Circuits", invoiceDate: "2023-03-10T15:00:00Z", status: "Paid", totalAmount: 15000 },
+  { _id: "inv_7", customerName: "QuantumLeap Tech", invoiceDate: "2023-04-05T14:00:00Z", status: "Overdue", totalAmount: 2500 },
+  { _id: "inv_8", customerName: "Cyberia Solutions", invoiceDate: "2023-04-10T15:00:00Z", status: "Paid", totalAmount: 7800 },
+  { _id: "inv_9", customerName: "SynthCore Dynamics", invoiceDate: "2023-05-15T10:00:00Z", status: "Paid", totalAmount: 1200 },
+  { _id: "inv_10", customerName: "NeuroVerse Inc.", invoiceDate: "2023-06-20T11:00:00Z", status: "Pending", totalAmount: 6200 },
+  { _id: "inv_11", customerName: "Aether Circuits", invoiceDate: "2023-07-01T12:00:00Z", status: "Paid", totalAmount: 850 },
+  { _id: "inv_12", customerName: "QuantumLeap Tech", invoiceDate: "2023-08-15T13:00:00Z", status: "Paid", totalAmount: 15600 },
+];
+// --- END MOCK DATA ---
+
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -47,6 +90,15 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
+        setLoading(true);
+
+        // --- MOCK DATA IMPLEMENTATION ---
+        const allInvoices = mockInvoices;
+        const allCustomers = mockCustomers;
+        const allProducts = mockProducts;
+        // --- END MOCK DATA ---
+
+        /* // --- ORIGINAL API CALLS ---
         const [invoiceRes, customerRes, productRes] = await Promise.all([
           api.get("/invoices"),
           api.get("/customers"),
@@ -54,8 +106,10 @@ const Dashboard = () => {
         ]);
 
         const allInvoices = invoiceRes.data;
+        const allCustomers = customerRes.data;
         const allProducts = productRes.data;
-
+        */
+        
         // --- 1. Process Stats Cards ---
         const calculatedRevenue = allInvoices
           .filter((inv) => inv.status === "Paid")
@@ -63,12 +117,13 @@ const Dashboard = () => {
 
         setStats({
           invoices: allInvoices.length,
-          customers: customerRes.data.length,
+          customers: allCustomers.length,
           products: allProducts.length,
           revenue: calculatedRevenue,
         });
 
-        setInvoices(allInvoices.slice(-5)); // For recent invoices table
+        // Set recent invoices (reversed for latest first)
+        setInvoices(allInvoices.slice().reverse().slice(0, 5));
 
         // --- 2. Process Revenue Chart Data (Line/Bar) ---
         const monthlyRevenue = {};
@@ -116,103 +171,85 @@ const Dashboard = () => {
     fetchStats();
   }, []);
 
-  // --- Stat Cards (Using shadcn styling) ---
+  // --- Stat Cards (Using target style) ---
   const cards = [
-    { title: "Total Invoices", value: stats.invoices, icon: FileText, color: "text-blue-500" },
-    { title: "Total Customers", value: stats.customers, icon: Users, color: "text-emerald-500" },
-    { title: "Total Products", value: stats.products, icon: Package, color: "text-pink-500" },
-    {
-      title: "Revenue (₹)",
-      value: stats.revenue.toLocaleString("en-IN"),
-      icon: DollarSign,
-      color: "text-yellow-500",
-    },
+    { title: "Total Invoices", value: stats.invoices, icon: FileText, color: "from-cyan-400 to-fuchsia-500" },
+    { title: "Total Customers", value: stats.customers, icon: Users, color: "from-emerald-400 to-cyan-400" },
+    { title: "Total Products", value: stats.products, icon: Package, color: "from-pink-400 to-purple-400" },
+    { title: "Revenue (₹)", value: stats.revenue.toLocaleString("en-IN"), icon: DollarSign, color: "from-yellow-400 to-amber-500" },
   ];
 
   if (loading) {
     return (
-      <div className="p-8 flex justify-center items-center h-[calc(100vh-80px)]">
+      <div className="flex justify-center items-center h-[calc(100vh-80px)] text-cyan-400">
         <Loader2 className="w-10 h-10 animate-spin" />
       </div>
     );
   }
 
+  // --- JSX from target style ---
   return (
-    <div className="p-8 space-y-6">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="mb-8"
-      >
-        <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-1">
-          Welcome, {user?.name ? user.name.split(" ")[0] : "User"} 👋
+    <div className="relative p-8 space-y-8 text-white">
+      {/* 🌌 Background Glow */}
+      <div className="absolute inset-0 bg-gradient-to-br from-cyan-900/10 via-fuchsia-900/10 to-transparent blur-3xl -z-10"></div>
+
+      {/* 👋 Welcome Header */}
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
+        <h1 className="text-3xl font-extrabold bg-gradient-to-r from-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">
+          Welcome, {user?.name?.split(" ")[0] || "User"} 👋
         </h1>
-        <p className="text-gray-500 dark:text-gray-400 text-md">
-          Here's a detailed look at your business performance.
-        </p>
+        <p className="text-gray-400 mt-1">Here’s your real-time business overview.</p>
       </motion.div>
 
-      {/* --- Stat Cards (Refactored) --- */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        {cards.map((card, index) => (
-          <motion.div
-            key={card.title}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: index * 0.1 }}
+      {/* 📊 Stats Cards */}
+      <motion.div className="grid grid-cols-1 md:grid-cols-4 gap-6" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        {cards.map((card, i) => (
+          <Card
+            key={i}
+            className={`relative bg-white/10 backdrop-blur-2xl border border-white/20 
+              hover:shadow-[0_0_25px_rgba(168,85,247,0.5)] hover:border-fuchsia-400/40 transition-all duration-500`}
           >
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {card.title}
-                </CardTitle>
-                <card.icon className={`w-5 h-5 ${card.color}`} />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">
-                  {card.title === "Revenue (₹)" && "₹"}
-                  {card.value}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-sm text-gray-300">{card.title}</CardTitle>
+              <card.icon className="w-5 h-5 text-cyan-400" />
+            </CardHeader>
+            <CardContent>
+              <div className={`text-3xl font-bold bg-gradient-to-r ${card.color} bg-clip-text text-transparent`}>
+                {card.title === "Revenue (₹)" && "₹"}{card.value}
+              </div>
+            </CardContent>
+          </Card>
         ))}
-      </div>
+      </motion.div>
 
-      {/* --- Charts Section (Refactored) --- */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          <Card>
+      {/* 📈 Charts Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+          <Card className="relative bg-white/10 backdrop-blur-2xl border border-white/20 shadow-lg">
             <CardHeader>
               <CardTitle>Revenue Growth</CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={revenueChartData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" stroke="#888" />
-                  <YAxis stroke="#888" />
-                  <Tooltip formatter={(value) => `₹${value.toLocaleString('en-IN')}`} />
-                  <Line type="monotone" dataKey="revenue" stroke="#4f46e5" strokeWidth={3} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <XAxis dataKey="month" stroke="#94a3b8" />
+                  <YAxis stroke="#94a3b8" />
+                  <Tooltip 
+                    contentStyle={{ background: "#0f172a", border: "none" }} 
+                    formatter={(value) => `₹${value.toLocaleString('en-IN')}`}
+                  />
+                  <Line type="monotone" dataKey="revenue" stroke="#22d3ee" strokeWidth={3} />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </motion.div>
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
-          <Card>
+
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+          <Card className="relative bg-white/10 backdrop-blur-2xl border border-white/20 shadow-lg">
             <CardHeader>
-              <CardTitle>Product Stock by Category</CardTitle>
+              <CardTitle>Product Categories</CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={280}>
@@ -221,17 +258,15 @@ const Dashboard = () => {
                     data={productChartData}
                     cx="50%"
                     cy="50%"
-                    labelLine={false}
                     outerRadius={100}
-                    fill="#8884d8"
                     dataKey="value"
                     nameKey="name"
                   >
-                    {productChartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    {productChartData.map((entry, i) => (
+                      <Cell key={i} fill={COLORS[i % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip contentStyle={{ background: "#0f172a", border: "none" }} />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
@@ -240,66 +275,69 @@ const Dashboard = () => {
         </motion.div>
       </div>
 
-      {/* --- Bar Chart & Recent Activity (Refactored) --- */}
+      {/* 💰 Bar Chart + Recent Invoices */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-        >
-          <Card>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="relative bg-white/10 backdrop-blur-2xl border border-white/20 shadow-lg">
             <CardHeader>
               <CardTitle>Monthly Revenue</CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={revenueChartData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip formatter={(value) => `₹${value.toLocaleString('en-IN')}`} />
-                  <Bar dataKey="revenue" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <XAxis dataKey="month" stroke="#94a3b8" />
+                  <YAxis stroke="#94a3b8" />
+                  <Tooltip 
+                    contentStyle={{ background: "#0f172a", border: "none" }} 
+                    formatter={(value) => `₹${value.toLocaleString('en-IN')}`}
+                  />
+                  <Bar dataKey="revenue" fill="url(#neonGradient)" radius={[6, 6, 0, 0]} />
+                  <defs>
+                    <linearGradient id="neonGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#22d3ee" />
+                      <stop offset="100%" stopColor="#a855f7" />
+                    </linearGradient>
+                  </defs>
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.5 }}
-        >
-          <Card>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="relative bg-white/10 backdrop-blur-2xl border border-white/20 shadow-lg">
             <CardHeader>
               <CardTitle>Recent Invoices</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="text-muted-foreground border-b dark:border-gray-700">
+                <table className="w-full text-sm">
+                  <thead className="border-b border-white/10 text-gray-400">
                     <tr>
-                      <th className="py-2 px-3 font-medium">Customer</th>
-                      <th className="py-2 px-3 font-medium">Amount</th>
-                      <th className="py-2 px-3 font-medium">Date</th>
-                      <th className="py-2 px-3 font-medium">Status</th>
+                      <th className="py-2 px-3 text-left">Customer</th>
+                      <th className="py-2 px-3 text-left">Amount</th>
+                      <th className="py-2 px-3 text-left">Date</th>
+                      <th className="py-2 px-3 text-left">Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {invoices.length > 0 ? (
                       invoices.map((inv, i) => (
-                        <tr key={i} className="border-b dark:border-gray-700 hover:bg-muted/50">
-                          <td className="py-3 px-3">{inv.customerName || "N/A"}</td>
-                          <td className="py-3 px-3">₹{parseFloat(inv.totalAmount || 0).toLocaleString('en-IN')}</td>
-                          <td className="py-3 px-3">
+                        <tr key={i} className="hover:bg-white/5 transition-all">
+                          <td className="py-2 px-3">{inv.customerName || "N/A"}</td>
+                          <td className="py-2 px-3">₹{parseFloat(inv.totalAmount || 0).toLocaleString("en-IN")}</td>
+                          <td className="py-2 px-3">
                             {new Date(inv.invoiceDate || Date.now()).toLocaleDateString()}
                           </td>
-                          <td className="py-3 px-3">
+                          <td className="py-2 px-3">
                             <span
                               className={`px-2 py-1 rounded-full text-xs ${
                                 inv.status === "Paid"
-                                  ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                                  : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+                                  ? "bg-green-500/20 text-green-300"
+                                  : inv.status === "Pending"
+                                  ? "bg-yellow-500/20 text-yellow-300"
+                                  : "bg-red-500/20 text-red-300"
                               }`}
                             >
                               {inv.status || "Pending"}
@@ -309,7 +347,7 @@ const Dashboard = () => {
                       ))
                     ) : (
                       <tr>
-                        <td className="py-4 text-center text-muted-foreground" colSpan="4">
+                        <td className="py-4 text-center text-gray-400" colSpan="4">
                           No recent invoices found.
                         </td>
                       </tr>

@@ -23,94 +23,105 @@ function Login() {
       await login(email, password);
       navigate("/dashboard");
     } catch (err) {
-      setError(
-        err.message || "Failed to log in. Please check your credentials."
-      );
+      setError(err.message || "Invalid credentials. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-white to-indigo-200 dark:from-gray-900 dark:to-gray-800">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#030712] via-[#0f172a] to-[#1e293b]">
+      {/* Glowing moving background orbs */}
+      <div className="absolute -top-40 -left-40 w-[500px] h-[500px] bg-cyan-500/30 rounded-full blur-3xl animate-pulse" />
+      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-fuchsia-500/30 rounded-full blur-3xl animate-pulse" />
+
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="flex flex-col md:flex-row w-full max-w-4xl bg-white dark:bg-gray-900 rounded-2xl shadow-xl overflow-hidden"
+        initial={{ opacity: 0, y: 30, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.6 }}
+        className="relative z-10 w-full max-w-md p-8 rounded-2xl bg-white/10 backdrop-blur-2xl border border-white/10 shadow-[0_0_30px_rgba(168,85,247,0.15)]"
       >
-        {/* Left side - Illustration / Branding */}
-        <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex-col justify-center items-center p-8">
-          <h1 className="text-4xl font-bold mb-2">Invenza</h1>
-          <p className="text-sm text-indigo-100 text-center px-6">
-            Manage your inventory and billing with ease and efficiency.
+        {/* Holographic ring animation */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.8, rotate: 360 }}
+          transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+          className="absolute inset-0 rounded-2xl border-2 border-transparent bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-cyan-400 bg-[length:400%_400%] animate-gradientMove opacity-50"
+        ></motion.div>
+
+        <div className="relative z-20 text-center mb-8">
+          <motion.h1
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-4xl font-extrabold bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent"
+          >
+            Invenza Portal
+          </motion.h1>
+          <p className="text-gray-400 text-sm mt-2">
+            Sign in to access your intelligent dashboard
           </p>
         </div>
 
-        {/* Right side - Login Form */}
-        <div className="w-full md:w-1/2 p-8">
-          <h2 className="text-3xl font-bold text-center text-gray-800 dark:text-white mb-6">
-            Welcome Back 👋
-          </h2>
+        {error && (
+          <p className="text-red-400 text-center text-sm mb-3">{error}</p>
+        )}
 
-          {error && (
-            <p className="text-red-500 text-center text-sm mb-3">{error}</p>
-          )}
+        <form onSubmit={handleSubmit} className="space-y-6 relative z-20">
+          {/* Email */}
+          <div className="relative">
+            <FiMail className="absolute left-3 top-3 text-cyan-400" />
+            <Input
+              id="email"
+              type="email"
+              className="pl-10 bg-transparent border border-white/20 focus:border-cyan-400 focus:ring-0 text-white placeholder-gray-400"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Email Input */}
-            <div className="relative">
-              <FiMail className="absolute left-3 top-3 text-gray-400" />
-              <Input
-                id="email"
-                type="email"
-                className="pl-10"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                placeholder="you@example.com"
-              />
-            </div>
-
-            {/* Password Input */}
-            <div className="relative">
-              <FiLock className="absolute left-3 top-3 text-gray-400" />
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                className="pl-10 pr-10"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                placeholder="••••••••"
-              />
-              <span
-                className="absolute right-3 top-3 text-gray-400 cursor-pointer"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? <FiEyeOff /> : <FiEye />}
-              </span>
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-md"
-              disabled={loading}
+          {/* Password */}
+          <div className="relative">
+            <FiLock className="absolute left-3 top-3 text-cyan-400" />
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              className="pl-10 pr-10 bg-transparent border border-white/20 focus:border-cyan-400 focus:ring-0 text-white placeholder-gray-400"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <span
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-3 text-gray-400 hover:text-cyan-300 cursor-pointer"
             >
-              {loading ? "Signing In..." : "Sign In"}
-            </Button>
-          </form>
+              {showPassword ? <FiEyeOff /> : <FiEye />}
+            </span>
+          </div>
 
-          <p className="text-center text-sm mt-6 text-gray-500">
-            Don’t have an account?{" "}
-            <Link
-              to="/register"
-              className="font-medium text-indigo-600 hover:text-indigo-500"
-            >
-              Register
-            </Link>
-          </p>
-        </div>
+          <Button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-gradient-to-r from-cyan-500 to-fuchsia-500 hover:shadow-[0_0_15px_rgba(236,72,153,0.4)] text-white font-semibold py-2 rounded-md transition-all"
+          >
+            {loading ? "Authenticating..." : "Access Dashboard"}
+          </Button>
+        </form>
+
+        {/* FIX: Added 'relative z-20' to lift this above the animated overlay 
+        */}
+        <p className="text-center text-sm mt-6 text-gray-400 relative z-20">
+          Don’t have an account?{" "}
+          <Link
+            to="/register"
+            className="font-medium text-cyan-400 hover:text-fuchsia-400 transition-colors"
+          >
+            Register
+          </Link>
+        </p>
       </motion.div>
     </div>
   );
