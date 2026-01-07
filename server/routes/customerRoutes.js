@@ -1,24 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const customerController = require('../controllers/customerController.js');
-const authMiddleware = require('../middleware/authMiddleware.js');
+const {
+  getCustomers,
+  createCustomer,
+  updateCustomer,
+  deleteCustomer
+} = require('../controllers/customerController');
+const authMiddleware = require('../middleware/authMiddleware');
 
-// Apply auth middleware to all customer routes
 router.use(authMiddleware);
 
-// POST /api/customers
-router.post('/', customerController.createCustomer);
+router.route('/')
+  .get(getCustomers)
+  .post(createCustomer);
 
-// GET /api/customers
-router.get('/', customerController.getCustomers);
-
-// GET /api/customers/:id
-router.get('/:id', customerController.getCustomerById);
-
-// PUT /api/customers/:id
-router.put('/:id', customerController.updateCustomer);
-
-// DELETE /api/customers/:id
-router.delete('/:id', customerController.deleteCustomer);
+router.route('/:id')
+  .put(updateCustomer)
+  .delete(deleteCustomer);
 
 module.exports = router;

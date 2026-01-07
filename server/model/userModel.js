@@ -7,6 +7,17 @@ const userSchema = new mongoose.Schema({
   full_name: { type: String },
   company_name: { type: String },
   role: { type: String, default: 'user' },
+  
+  // --- NEW SETTINGS FIELDS (Must add these to save data) ---
+  businessName: { type: String, default: '' },
+  businessType: { type: String, default: 'Retail' },
+  gstin: { type: String, default: '' },
+  phone: { type: String, default: '' },
+  address: { type: String, default: '' },
+  city: { type: String, default: '' },
+  state: { type: String, default: '' },
+  upiId: { type: String, default: '' },
+
 }, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } });
 
 // Hash password before saving

@@ -1,24 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const invoiceController = require('../controllers/invoiceController.js');
-const authMiddleware = require('../middleware/authMiddleware.js');
+const {
+  getInvoices,
+  createInvoice,
+  deleteInvoice,
+  updateInvoice // <--- 1. Import this function
+} = require('../controllers/invoiceController');
+const authMiddleware = require('../middleware/authMiddleware');
 
-// Apply auth middleware to all invoice routes
 router.use(authMiddleware);
 
-// POST /api/invoices
-router.post('/', invoiceController.createInvoice);
+router.route('/')
+  .get(getInvoices)
+  .post(createInvoice);
 
-// GET /api/invoices
-router.get('/', invoiceController.getInvoices);
-
-// GET /api/invoices/:id
-router.get('/:id', invoiceController.getInvoiceById);
-
-// PUT /api/invoices/:id
-router.put('/:id', invoiceController.updateInvoice);
-
-// DELETE /api/invoices/:id
-router.delete('/:id', invoiceController.deleteInvoice);
+router.route('/:id')
+  .put(updateInvoice)    // <--- 2. Add this PUT route
+  .delete(deleteInvoice);
 
 module.exports = router;

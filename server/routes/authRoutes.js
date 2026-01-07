@@ -1,8 +1,13 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const authController = require("../controllers/authController.js");
+const { register, login, updateProfile } = require('../controllers/authController');
+const authMiddleware = require('../middleware/authMiddleware');
 
-router.post("/register", authController.register);
-router.post("/login", authController.login);
+// Public Routes
+router.post('/register', register);
+router.post('/login', login);
 
-module.exports = router; // ✅ THIS LINE IS CRUCIAL
+// Protected Route (Update Business Profile)
+router.put('/profile', authMiddleware, updateProfile);
+
+module.exports = router;

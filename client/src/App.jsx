@@ -1,19 +1,22 @@
-import { Routes, Route, Navigate, useLocation, Outlet } from "react-router-dom"; // Import Outlet
-import { useAuth } from "./context/AuthContext.jsx";
+import { Routes, Route, Navigate, useLocation, Outlet } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
 import { AnimatePresence, motion } from "framer-motion";
 
 // Layout
-import MainLayout from "./components/layouts/MainLayout.jsx";
+import MainLayout from "./components/layouts/MainLayout";
 
 // Pages
-import HomeRedirect from "./pages/HomeRedirect.jsx"; // This now works
-import Login from "./pages/Login.jsx";
-import Register from "./pages/Register.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
-import Customers from "./pages/Customers.jsx";
-import Products from "./pages/Products.jsx";
-import Invoices from "./pages/Invoices.jsx";
-import InvoiceForm from "./pages/InvoiceForm.jsx";
+import HomeRedirect from "./pages/HomeRedirect";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import Customers from "./pages/Customers";
+import Products from "./pages/Products";
+import Invoices from "./pages/Invoices";
+import InvoiceForm from "./pages/InvoiceForm";
+import Settings from "./pages/Settings";
+import Purchase from "./pages/Purchase";
+import Analytics from "./pages/Analytics"; // <-- 1. Import Analytics
 
 // --------------------
 // Loading Spinner
@@ -32,26 +35,20 @@ function LoadingScreen() {
 // --------------------
 // Protected Route (For Logged-in Users)
 // --------------------
-// This correctly protects your dashboard and other app pages
 function ProtectedRoute() {
   const { user, loading } = useAuth();
 
   if (loading) return <LoadingScreen />;
-  
-  // If user is NOT logged in, redirect to /login
   return user ? <MainLayout /> : <Navigate to="/login" replace />;
 }
 
 // --------------------
-// Public Route (For Non-Logged-in Users) - NEW
+// Public Route (For Non-Logged-in Users)
 // --------------------
-// This prevents logged-in users from seeing /login or /register
 function PublicRoute() {
   const { user, loading } = useAuth();
 
   if (loading) return <LoadingScreen />;
-
-  // If user IS logged in, redirect to /dashboard
   return user ? <Navigate to="/dashboard" replace /> : <Outlet />;
 }
 
@@ -69,30 +66,32 @@ function AnimatedRoutes() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -20 }}
         transition={{ duration: 0.3 }}
-        className="h-full" // Ensure motion div takes full height
+        className="h-full"
       >
         <Routes location={location} key={location.pathname}>
-          
-          {/* Public Routes (Login/Register) */}
-          {/* These are only accessible if you are NOT logged in */}
+          {/* Public Routes */}
           <Route element={<PublicRoute />}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
           </Route>
 
           {/* Home Redirect */}
-          {/* This is the main entry point (/) */}
           <Route path="/" element={<HomeRedirect />} />
 
-          {/* Protected Routes (Dashboard, etc.) */}
-          {/* These are only accessible if you ARE logged in */}
+          {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
+            
+            {/* 2. Add Analytics Route */}
+            <Route path="/analytics" element={<Analytics />} />
+            
             <Route path="/customers" element={<Customers />} />
             <Route path="/products" element={<Products />} />
             <Route path="/invoices" element={<Invoices />} />
             <Route path="/invoices/new" element={<InvoiceForm />} />
             <Route path="/invoices/edit/:id" element={<InvoiceForm />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/purchase" element={<Purchase />} /> 
           </Route>
 
           {/* 404 Page */}
@@ -100,14 +99,12 @@ function AnimatedRoutes() {
             path="*"
             element={
               <div className="flex flex-col justify-center items-center min-h-screen bg-gray-50 dark:bg-gray-900 text-center">
-                <h1 className="text-6xl font-bold text-blue-600 mb-4">
-                  404
-                </h1>
+                <h1 className="text-6xl font-bold text-blue-600 mb-4">404</h1>
                 <p className="text-xl text-gray-600 dark:text-gray-400 mb-6">
                   Oops! The page you’re looking for doesn’t exist.
                 </p>
                 <a
-                  href="/" // Changed to redirect to root, which will handle auth
+                  href="/"
                   className="px-5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition"
                 >
                   Go to Home
@@ -121,9 +118,6 @@ function AnimatedRoutes() {
   );
 }
 
-// --------------------
-// Main App Component
-// --------------------
 function App() {
   return <AnimatedRoutes />;
 }

@@ -1,57 +1,40 @@
 const mongoose = require('mongoose');
 
-const invoiceItemSchema = new mongoose.Schema({
-  product: {
-    type: mongoose.Schema.Types.ObjectId,
-    required: true,
-    ref: 'Product',
-  },
-  name: { type: String, required: true },
-  quantity: {
-    type: Number,
-    required: true,
-    min: [1, 'Quantity must be at least 1'],
-  },
-  price: {
-    type: Number,
-    required: true,
-  },
-});
-
 const invoiceSchema = new mongoose.Schema({
-  user_id: {
-    type: mongoose.Schema.Types.ObjectId,
-    required: true,
-    ref: 'User',
-  },
-  customer: {
-    type: mongoose.Schema.Types.ObjectId,
-    required: true,
-    ref: 'Customer',
-  },
-  // --- ADD THIS LINE ---
-  customerName: { type: String, required: true },
-  // ---
-  items: [invoiceItemSchema],
-  totalAmount: {
-    type: Number,
-    required: true,
-  },
-  status: {
-    type: String,
-    required: true,
-    enum: ['Pending', 'Paid', 'Overdue'],
-    default: 'Pending',
-  },
-  invoiceDate: {
-    type: Date,
-    default: Date.now,
-  },
-  dueDate: {
-    type: Date,
-  },
+  user_id: { 
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: 'User',
+  },
+  customer: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: 'Customer',
+  },
+  customerName: { type: String, required: true },
+  items: [
+    {
+      product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+      name: { type: String, required: true },
+      quantity: { type: Number, required: true },
+      price: { type: Number, required: true },
+    }
+  ],
+  // --- NEW FIELDS ---
+  discount: { type: Number, default: 0 },
+  tax: { type: Number, default: 0 },
+  notes: { type: String, default: '' },
+  
+  totalAmount: { type: Number, required: true },
+  status: {
+    type: String,
+    enum: ['Pending', 'Paid', 'Overdue'],
+    default: 'Pending',
+  },
+  invoiceDate: { type: Date, default: Date.now },
+  invoiceNumber: { type: String } // Added to store friendly ID (INV-123)
 }, {
-  timestamps: true,
+  timestamps: true,
 });
 
 const Invoice = mongoose.model('Invoice', invoiceSchema);

@@ -1,25 +1,25 @@
 const express = require('express');
 const router = express.Router();
-const productController = require('../controllers/productController.js');
-const authMiddleware = require('../middleware/authMiddleware.js');
+const {
+  getProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  getProductById // Assuming you might need this, adding it just in case or removing if not in controller
+} = require('../controllers/productController');
+const authMiddleware = require('../middleware/authMiddleware');
 
-// Apply the auth middleware to ALL routes in this file
-// A user MUST be logged in to access any /api/products endpoint
+// Protect all routes
 router.use(authMiddleware);
 
-// POST a new product
-router.post('/', productController.createProduct);
+router.route('/')
+  .get(getProducts)
+  .post(createProduct);
 
-// GET all products for a user
-router.get('/', productController.getProducts);
-
-// GET a single product by its ID
-router.get('/:id', productController.getProductById);
-
-// UPDATE a product by its ID
-router.put('/:id', productController.updateProduct);
-
-// DELETE a product by its ID
-router.delete('/:id', productController.deleteProduct);
+router.route('/:id')
+  // Remove getProductById if not implemented in controller, but usually good to have
+  //.get(getProductById) 
+  .put(updateProduct)
+  .delete(deleteProduct);
 
 module.exports = router;

@@ -1,34 +1,52 @@
 const Product = require('../model/productModel.js');
 
-// Create a new product
+// Create or Update (Restock) a product
 // POST /api/products
 exports.createProduct = async (req, res) => {
   try {
-    // user_id now comes from the auth middleware
-    const user_id = req.user.id; // .id is a getter for ._id
-    
-    const { name, sku, price } = req.body;
+    const user_id = req.user.id;
+    const { name, sku, price, quantity, category, supplier, description } = req.body;
+
     if (!name || !sku || !price) {
       return res.status(400).json({ message: 'Missing required fields: name, sku, price' });
     }
 
+    // 1. Check if product exists for this user
+    let existingProduct = await Product.findOne({ sku, user_id });
+
+    if (existingProduct) {
+      // 2. RESTOCK LOGIC: If exists, just add quantity and update details
+      existingProduct.quantity += parseInt(quantity) || 0;
+      existingProduct.price = price; // Update price to latest
+      if(category) existingProduct.category = category;
+      if(supplier) existingProduct.supplier = supplier;
+      if(description) existingProduct.description = description;
+      
+      const updatedProduct = await existingProduct.save();
+      return res.status(200).json(updatedProduct);
+    }
+
+    // 3. CREATE LOGIC: If new, create it
     const newProduct = new Product({
-      ...req.body,
-      user_id: user_id, // Ensure user_id is set from the token
+      user_id,
+      name,
+      sku,
+      price,
+      quantity: parseInt(quantity) || 0,
+      category,
+      supplier,
+      description
     });
 
     const savedProduct = await newProduct.save();
     res.status(201).json(savedProduct);
+
   } catch (error) {
-    if (error.code === 11000) { // Handle duplicate SKU
-      return res.status(409).json({ message: 'Error: This SKU already exists.' });
-    }
     res.status(500).json({ message: 'Error creating product', error: error.message });
   }
 };
 
-// Get all products for the logged-in user
-// GET /api/products
+// Get all products
 exports.getProducts = async (req, res) => {
   try {
     const products = await Product.find({ user_id: req.user.id });
@@ -38,31 +56,15 @@ exports.getProducts = async (req, res) => {
   }
 };
 
-// Get a single product by ID
-// GET /api/products/:id
-exports.getProductById = async (req, res) => {
-  try {
-    const product = await Product.findOne({ _id: req.params.id, user_id: req.user.id });
-    if (!product) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
-    res.status(200).json(product);
-  } catch (error) {
-    res.status(500).json({ message: 'Error fetching product', error: error.message });
-  }
-};
-
-// Update a product
-// PUT /api/products/:id
+// Update a product (Direct Edit)
 exports.updateProduct = async (req, res) => {
   try {
-    // Ensure user_id cannot be changed
-    delete req.body.user_id; 
+    delete req.body.user_id; // Prevent changing owner
     
     const updatedProduct = await Product.findOneAndUpdate(
-      { _id: req.params.id, user_id: req.user.id }, // Find by ID and user_id
+      { _id: req.params.id, user_id: req.user.id },
       req.body,
-      { new: true } // Return the updated document
+      { new: true }
     );
     if (!updatedProduct) {
       return res.status(404).json({ message: 'Product not found' });
@@ -74,7 +76,6 @@ exports.updateProduct = async (req, res) => {
 };
 
 // Delete a product
-// DELETE /api/products/:id
 exports.deleteProduct = async (req, res) => {
   try {
     const deletedProduct = await Product.findOneAndDelete({ _id: req.params.id, user_id: req.user.id });
@@ -86,9 +87,3 @@ exports.deleteProduct = async (req, res) => {
     res.status(500).json({ message: 'Error deleting product', error: error.message });
   }
 };
-
-// NOTE: Your controller uses `exports.createProduct`.
-// Make sure your `productRoutes.js` file imports this correctly, like:
-// const { createProduct, ... } = require('../controllers/productController.js');
-// router.route('/').post(protect, createProduct).get(protect, getProducts);
-// etc.

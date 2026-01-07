@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CreditCard, Loader2 } from "lucide-react";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -30,96 +31,98 @@ function Login() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#030712] via-[#0f172a] to-[#1e293b]">
-      {/* Glowing moving background orbs */}
-      <div className="absolute -top-40 -left-40 w-[500px] h-[500px] bg-cyan-500/30 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-fuchsia-500/30 rounded-full blur-3xl animate-pulse" />
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#020617] text-slate-100">
+      
+      {/* Subtle Professional Background */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-[120px]" />
+      </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 30, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.6 }}
-        className="relative z-10 w-full max-w-md p-8 rounded-2xl bg-white/10 backdrop-blur-2xl border border-white/10 shadow-[0_0_30px_rgba(168,85,247,0.15)]"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="relative z-10 w-full max-w-md p-8 rounded-2xl border border-slate-800 bg-slate-900/50 backdrop-blur-xl shadow-2xl"
       >
-        {/* Holographic ring animation */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.8, rotate: 360 }}
-          transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-          className="absolute inset-0 rounded-2xl border-2 border-transparent bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-cyan-400 bg-[length:400%_400%] animate-gradientMove opacity-50"
-        ></motion.div>
-
-        <div className="relative z-20 text-center mb-8">
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-4xl font-extrabold bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent"
-          >
-            Invenza Portal
-          </motion.h1>
-          <p className="text-gray-400 text-sm mt-2">
-            Sign in to access your intelligent dashboard
-          </p>
+        {/* Logo & Header */}
+        <div className="text-center mb-8">
+           <div className="inline-flex items-center justify-center p-3 mb-4 rounded-xl bg-blue-500/10 border border-blue-500/20 shadow-lg shadow-blue-500/10">
+              <CreditCard className="w-8 h-8 text-blue-500" />
+           </div>
+           <h1 className="text-2xl font-bold text-slate-100 tracking-tight">
+             Welcome back
+           </h1>
+           <p className="text-slate-400 text-sm mt-2">
+             Enter your credentials to access your dashboard.
+           </p>
         </div>
 
         {error && (
-          <p className="text-red-400 text-center text-sm mb-3">{error}</p>
+          <div className="mb-6 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm text-center">
+            {error}
+          </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6 relative z-20">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Email */}
-          <div className="relative">
-            <FiMail className="absolute left-3 top-3 text-cyan-400" />
-            <Input
-              id="email"
-              type="email"
-              className="pl-10 bg-transparent border border-white/20 focus:border-cyan-400 focus:ring-0 text-white placeholder-gray-400"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Email</label>
+            <div className="relative">
+              <FiMail className="absolute left-3 top-3 text-slate-500" />
+              <Input
+                id="email"
+                type="email"
+                className="pl-10 bg-slate-950 border-slate-800 text-slate-200 focus:border-blue-500/50 focus:ring-blue-500/20 placeholder:text-slate-600"
+                placeholder="name@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
           </div>
 
           {/* Password */}
-          <div className="relative">
-            <FiLock className="absolute left-3 top-3 text-cyan-400" />
-            <Input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              className="pl-10 pr-10 bg-transparent border border-white/20 focus:border-cyan-400 focus:ring-0 text-white placeholder-gray-400"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-            <span
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-3 text-gray-400 hover:text-cyan-300 cursor-pointer"
-            >
-              {showPassword ? <FiEyeOff /> : <FiEye />}
-            </span>
+          <div className="space-y-2">
+             <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Password</label>
+             <div className="relative">
+              <FiLock className="absolute left-3 top-3 text-slate-500" />
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                className="pl-10 pr-10 bg-slate-950 border-slate-800 text-slate-200 focus:border-blue-500/50 focus:ring-blue-500/20 placeholder:text-slate-600"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-3 text-slate-500 hover:text-slate-300 transition-colors"
+              >
+                {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+              </button>
+            </div>
           </div>
 
           <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-cyan-500 to-fuchsia-500 hover:shadow-[0_0_15px_rgba(236,72,153,0.4)] text-white font-semibold py-2 rounded-md transition-all"
+            className="w-full btn-primary mt-2 shadow-lg shadow-blue-500/20"
           >
-            {loading ? "Authenticating..." : "Access Dashboard"}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : "Sign In"}
+            {/* {!loading && "Sign In"} */}
           </Button>
         </form>
 
-        {/* FIX: Added 'relative z-20' to lift this above the animated overlay 
-        */}
-        <p className="text-center text-sm mt-6 text-gray-400 relative z-20">
+        <p className="text-center text-sm mt-8 text-slate-400">
           Don’t have an account?{" "}
           <Link
             to="/register"
-            className="font-medium text-cyan-400 hover:text-fuchsia-400 transition-colors"
+            className="font-medium text-blue-400 hover:text-blue-300 transition-colors underline decoration-blue-400/30 hover:decoration-blue-400"
           >
-            Register
+            Create one now
           </Link>
         </p>
       </motion.div>

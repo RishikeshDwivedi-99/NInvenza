@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const customerSchema = new mongoose.Schema({
-  user_id: { // <-- Changed from 'user'
+  user_id: {
     type: mongoose.Schema.Types.ObjectId,
     required: true,
     ref: 'User',
@@ -22,6 +22,16 @@ const customerSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  // --- NEW FIELDS ---
+  type: {
+    type: String,
+    enum: ['Individual', 'Business'],
+    default: 'Individual',
+  },
+  gstin: {
+    type: String,
+    default: '',
+  }
 }, {
   timestamps: true,
 });
